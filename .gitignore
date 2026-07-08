@@ -1,0 +1,29 @@
+AGENTS/
+
+# Rust / Cargo build output
+target/
+target-docker/
+
+# Cargo.lock is not committed (this crate is built on-device as part of the
+# classroom image, and is not consumed as a versioned dependency by others).
+# See: https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html
+Cargo.lock
+
+# CMake build directories (this repo and the student template)
+build/
+**/build/
+
+# rustfmt backups
+**/*.rs.bk
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.code-workspace
+*.bak
+*.tmp
+*.swp
+*.swo
+*~

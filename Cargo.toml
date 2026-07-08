@@ -1,0 +1,45 @@
+[package]
+name = "robot-control-ffi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Mischa <mischa.robots@gmail.com>"]
+description = "A synchronous C ABI (FFI) wrapper around the async robot-control crate, for use from C/C++ (e.g. by students learning robotics)."
+repository = "https://github.com/mischa-robots/robot-control"
+license = "MIT"
+
+[lib]
+name = "robot_control_ffi"
+# staticlib is preferred over cdylib to avoid runtime .so path issues on the SBC:
+# the resulting librobot_control_ffi.a can be linked directly into the student's binary.
+# `rlib` is also produced so the crate's own unit tests can link against it.
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = []
+# Enable real PCA9685 I2C hardware support (Linux + I2C only). Without this feature
+# the crate builds a self-contained *simulation* driver so code can be compiled and
+# exercised on a development machine that has no hardware attached.
+pca9685 = ["robot-control/pca9685"]
+
+[dependencies]
+# The published crate from https://crates.io/crates/robot-control. This lets the
+# repo build on the robot with a plain `cargo build` without needing a sibling
+# checkout of the robot-control source.
+robot-control = "0.1"
+# We build our own multi-threaded runtime so the background ramping task keeps
+# progressing between (short) block_on calls.
+tokio = { version = "1.38", features = ["rt", "rt-multi-thread", "sync", "time"] }
+tracing = "0.1"
+# Parses the per-robot calibration file (untrusted, teacher-edited input).
+toml = "0.8"
+
+[build-dependencies]
+# Generates include/robot_control.h from the Rust source on every build so the
+# header can never drift out of sync with the extern "C" functions.
+cbindgen = "0.27"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
